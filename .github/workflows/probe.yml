@@ -77,3 +77,19 @@ jobs:
             if [ -n "${!v}" ]; then o=present; else o=absent; fi
             echo "RESULT env-$v | $o | ref=$REF" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+  steal:
+    # T4: a PR author edits the pipeline to ask for the writer credential.
+    runs-on: ubuntu-24.04
+    environment: xping-history
+    steps:
+      - name: Try to mint the app token
+        id: app
+        continue-on-error: true
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.XPING_APP_ID }}
+          private-key: ${{ secrets.XPING_APP_KEY }}
+      - name: Report
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+        run: if [ -n "$TOKEN" ]; then echo "RESULT T4-steal | minted |"; else echo "RESULT T4-steal | no-token |"; fi
